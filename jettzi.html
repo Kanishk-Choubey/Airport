@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jettzi | Flight information hub</title>
+  <style>
+    :root{--ink:#17223d;--muted:#52627a;--navy:#17235b;--orange:#c44817;--accent:#ff783d;--bg:#f3f5fa;--line:#dce2ed;--green:#086747;--white:#fff;--shadow:0 8px 28px #17235b0c}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+    button,select,input{font:inherit}
+    button,select{cursor:pointer}
+    button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f0783c;outline-offset:3px}
+    header{background:white;border-bottom:1px solid var(--line)}
+    .top,.shell{max-width:1120px;margin:auto;padding:0 24px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:76px;flex-wrap:wrap}
+    .brand{font-size:29px;font-weight:850;letter-spacing:-1.5px;color:var(--navy)}
+    .brand b{color:var(--orange)}
+    .brand small{display:block;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+    nav{display:flex;gap:5px;flex-wrap:wrap}
+    nav button,.secondary{border:1px solid transparent;background:transparent;color:var(--muted);border-radius:9px;padding:9px 13px;font-weight:650}
+    nav button[aria-current="page"]{background:#e9edff;color:var(--navy)}
+    .portal-link{display:inline-block;color:var(--navy);font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:9px 13px}
+    .portal-link:hover{text-decoration:underline}
+    .hero{background:linear-gradient(115deg,#141c49,#273b83);color:white;padding:32px 0 38px}
+    .eyebrow{font-size:11px;letter-spacing:1.7px;font-weight:750;text-transform:uppercase}
+    .hero .eyebrow{color:#ffb18b}
+    h1,h2,h3,p{margin:0}
+    h1{font-size:clamp(26px,4vw,42px);line-height:1.15;letter-spacing:-1.4px;margin:8px 0}
+    .hero p{color:#dce4ff;max-width:740px}
+    .shell{padding-top:24px;padding-bottom:40px}
+    .toolbar,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .toolbar{margin-bottom:18px}
+    .demo{font-size:12px;font-weight:700;border-radius:20px;background:#e4e9f5;color:var(--navy);padding:5px 11px}
+    .muted{color:var(--muted);font-size:14px}
+    .card{background:white;border:1px solid var(--line);border-radius:17px;padding:22px;box-shadow:var(--shadow);margin-bottom:16px}
+    .grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}
+    h2{font-size:24px;letter-spacing:-.6px;margin-bottom:10px}
+    h3{font-size:17px;margin-bottom:6px}
+    .status{font-size:12px;font-weight:800;letter-spacing:.5px;border-radius:20px;padding:5px 11px;background:#fff0dc;color:#874000;display:inline-block}
+    .status.cancel{background:#ffe4e3;color:#a02322}
+    .status.ok{background:#d9f4e8;color:var(--green)}
+    .route{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0}
+    .airport strong{font-size:clamp(32px,6vw,58px);line-height:1;letter-spacing:-2px;color:var(--navy)}
+    .airport:last-child{text-align:right}
+    .track{flex:1;text-align:center;color:var(--navy);border-bottom:2px solid var(--line);padding-bottom:5px}
+    .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;border-top:1px solid var(--line);padding-top:16px}
+    .fact{background:var(--bg);padding:12px;border-radius:10px}
+    .fact span{display:block;font-size:12px;color:var(--muted)}
+    .fact strong{font-size:22px;color:var(--navy)}
+    .notice{border-left:4px solid var(--accent);background:#fff5ed;padding:16px;border-radius:9px;margin:14px 0}
+    .notice p{margin-top:4px}
+    .stamp{font-size:12px;color:var(--muted);margin-top:10px}
+    .primary{border:0;border-radius:9px;background:var(--navy);color:white;padding:10px 16px;font-weight:700}
+    .secondary{border-color:var(--line);background:white;color:var(--navy)}
+    label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:5px}
+    select,input{border:1px solid #b9c4d6;border-radius:8px;background:white;color:var(--ink);padding:10px;max-width:100%}
+    .controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+    .controls select,.controls input{width:100%}
+    .entry{padding:14px 0;border-bottom:1px solid var(--line)}
+    .entry:last-child{border:0}
+    .entry p{font-size:14px;color:var(--muted)}
+    .board{background:#111b35;color:white;border:1px solid #344366;border-radius:16px;padding:24px;margin-bottom:16px}
+    .board h2{color:#ffb48e}
+    .board .muted{color:#b9c8e2}
+    .board table{width:100%;border-collapse:collapse;text-align:left}
+    th,td{padding:12px 8px;border-bottom:1px solid #71809b55}
+    th{font-size:12px;text-transform:uppercase;letter-spacing:1px}
+    .board-wrap{overflow-x:auto}
+    .flight-option{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+    .flight-option:last-child{border-bottom:0}
+    .flight-option strong{font-size:18px;color:var(--navy)}
+    .flight-option .primary{white-space:nowrap}
+    .login-layout{max-width:900px;margin:16px auto 32px;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+    .login-intro{background:linear-gradient(145deg,#17235b,#344a9a);color:white;border-radius:18px;padding:30px}
+    .login-intro h1{margin:18px 0 12px}
+    .login-intro p{color:#dce4ff}
+    .login-form{display:grid;gap:13px}
+    .login-form input{width:100%}
+    .role-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .role-options button[aria-pressed="true"]{background:#e9edff;border-color:var(--navy);color:var(--navy)}
+    body[data-role="staff"] .hero{background:linear-gradient(115deg,#123d43,#176865)}
+    body[data-role="staff"] .brand b{color:#08776b}
+    body[data-role="staff"] .primary{background:#125e58}
+    .account-label{font-size:13px;font-weight:700;color:var(--muted)}
+    body[data-view="book"] .hero{background:linear-gradient(135deg,#10175c,#1a237e 55%,#303f9f);text-align:center;padding:34px 0 66px}
+    body[data-view="book"] .hero p{margin:auto}
+    body[data-view="book"] .hero .eyebrow{color:#ffb18b}
+    body[data-view="book"] .shell{padding-top:0}
+    body[data-view="book"] #workspace-toolbar{display:none}
+    .search-card{position:relative;margin-top:-42px;padding:24px;background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 32px #17235b18;margin-bottom:22px}
+    .trip-pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+    .pill{border-radius:22px;padding:6px 13px;font-size:12px;font-weight:700;background:#f1f5f9;color:var(--muted)}
+    .pill.active{background:#fff1e8;color:#ae3c12;border:1px solid #ffb78d}
+    .search-fields{display:grid;grid-template-columns:1fr auto 1fr 1fr auto;align-items:end;gap:10px}
+    .search-fields select{width:100%;font-weight:650;padding:12px}
+    .search-fields .date-value{padding:12px;border:1px solid #b9c4d6;border-radius:8px;font-weight:650;white-space:nowrap}
+    .swap{border:1px solid var(--line);border-radius:50%;height:42px;width:42px;background:white;color:var(--orange);font-size:20px;font-weight:800}
+    .orange-btn,.flight-result .primary,.flight-option .primary{background:#c44817;color:white}
+    .orange-btn:hover,.flight-result .primary:hover,.flight-option .primary:hover{background:#a6380f}
+    .flight-result{display:grid;grid-template-columns:1fr 1.8fr 1fr auto;align-items:center;gap:18px;background:white;border:1px solid var(--line);border-radius:15px;padding:18px 20px;margin:12px 0;box-shadow:var(--shadow)}
+    .airline-mark{width:44px;height:44px;display:grid;place-items:center;background:var(--navy);color:white;border-radius:11px;font-weight:800}
+    .airline-block,.result-route{display:flex;align-items:center;gap:10px}
+    .result-route{justify-content:space-between}
+    .result-route strong,.result-price strong{font-size:21px;color:var(--navy)}
+    .result-line{flex:1;text-align:center;color:var(--muted);font-size:12px;border-bottom:2px solid var(--line)}
+    .result-price{text-align:right}
+    .seat-legend{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0;font-size:13px;color:var(--muted)}
+    .seat-legend span{display:flex;align-items:center;gap:6px}
+    .swatch{width:15px;height:15px;border:1px solid #9bacc6;border-radius:4px;background:white}
+    .swatch.taken{background:#cbd5e1}.swatch.chosen{background:var(--navy)}
+    .cabin{max-width:390px;margin:18px auto;padding:18px 20px 22px;border:2px solid #b9c8df;border-radius:48% 48% 18px 18px / 54px 54px 18px 18px;background:linear-gradient(90deg,#e7edf6,#f8faff 16%,#f8faff 84%,#e7edf6)}
+    .cabin-nose{text-align:center;color:var(--muted);font-size:11px;font-weight:750;letter-spacing:1.4px;text-transform:uppercase;padding:12px 0}
+    .seat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 28px repeat(3,minmax(0,1fr));gap:6px;align-items:center;margin:7px 0}
+    .seat-row .aisle{text-align:center;font-size:11px;color:var(--muted);font-weight:700}
+    .seat-button{border:1.5px solid #9bacc6;border-radius:8px 8px 5px 5px;background:white;color:var(--navy);height:35px;font-size:12px;font-weight:750;padding:0}
+    .seat-button:hover:not(:disabled){border-color:var(--navy);background:#e9edff}
+    .seat-button.taken{background:#cbd5e1;color:#52627a;border-color:#cbd5e1;cursor:not-allowed}
+    .seat-button.chosen{background:var(--navy);border-color:var(--navy);color:white}
+    .seat-summary{padding:10px 12px;border-radius:9px;background:#e9edff;color:var(--navy);font-weight:700}
+    .pass-dialog{width:min(880px,94vw);max-width:94vw;max-height:92vh;border:1px solid var(--line);border-radius:18px;padding:18px;background:white;color:var(--ink);box-shadow:0 18px 60px #17235b38}
+    .pass-dialog::backdrop{background:#10175c99}
+    .pass-preview{width:100%;height:min(560px,62vh);border:0;border-radius:12px;background:#f3f5fa;margin:12px 0}
+    #flight-results{margin-bottom:10px}
+    @media(max-width:850px){.search-fields{grid-template-columns:1fr 1fr}.search-fields .swap{display:none}.flight-result{grid-template-columns:1fr 1fr}}
+    @media(max-width:500px){.search-fields,.flight-result{grid-template-columns:1fr}.result-price{text-align:left}}
+    @media(max-width:740px){.login-layout{grid-template-columns:1fr}}
+    [hidden]{display:none!important}
+    footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+    @media(max-width:740px){.grid{grid-template-columns:1fr}.top{padding-top:12px;padding-bottom:12px}.top,.shell{padding-left:15px;padding-right:15px}.card{padding:16px}.controls{grid-template-columns:1fr}.facts{grid-template-columns:repeat(2,1fr);gap:5px}.fact{padding:8px}.fact strong{font-size:17px}}
+    @media print{header,.hero,.toolbar,footer,.no-print{display:none!important}body{background:white}.card,.board{box-shadow:none;break-inside:avoid}.board{background:white;color:black}}
+  </style>
+</head>
+<body data-role="login">
+  <header>
+    <div class="top">
+      <div class="brand">jettzi<b>.</b><small>Flight information hub</small></div>
+      <nav aria-label="Prototype views" id="workspace-nav" hidden>
+        <button data-view="book">Book flights</button>
+        <button data-view="passenger">Flight status</button>
+        <button data-view="my-bookings">My bookings</button>
+        <button data-view="updates">Update history</button>
+        <button data-view="display">Airport board</button>
+        <button id="signout">Sign out</button>
+      </nav>
+    </div>
+  </header>
+  <section class="hero" id="workspace-hero" hidden>
+    <div class="top" style="display:block">
+      <div class="eyebrow" id="workspace-label">Passenger workspace</div>
+      <h1 id="workspace-title">Flight information</h1>
+      <p id="workspace-description">View confirmed flight changes, timestamps and next steps.</p>
+    </div>
+  </section>
+  <main class="shell">
+    <section id="login-page" class="login-layout">
+      <div class="login-intro">
+        <div class="eyebrow" style="color:#ffb18b">Jettzi · ESD prototype</div>
+        <h1>Flight updates you can follow</h1>
+        <p>Book flights, check confirmed changes and view your boarding passes.</p>
+      </div>
+      <div class="card">
+        <h2 id="login-title">Demo login</h2>
+        <p class="muted" style="margin-bottom:14px">Passenger booking and flight updates.</p>
+        <form class="login-form" id="demo-login">
+          <div id="login-details">
+            <label for="demo-id">Demo User ID</label>
+            <input id="demo-id" placeholder="e.g. passenger01" required autocomplete="off">
+            <label for="demo-pass" style="margin-top:10px">Fictional password</label>
+            <input id="demo-pass" type="password" placeholder="Use a sample password" required autocomplete="off">
+          </div>
+          <div id="otp-details" hidden>
+            <p class="muted">Fictional OTP for this demo <strong>123456</strong></p>
+            <label for="demo-code">Enter demo OTP</label>
+            <input id="demo-code" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="off">
+          </div>
+          <p id="login-message" class="muted" role="status"></p>
+          <button class="primary" id="login-submit" type="submit">Continue to demo OTP</button>
+          <button class="secondary" id="login-back" type="button" hidden>Back</button>
+          <p class="stamp">Prototype only. Use fictional details. No real account is created and passwords are not saved or verified.</p>
+        </form>
+      </div>
+    </section>
+    <div class="toolbar" id="workspace-toolbar" hidden>
+      <span class="demo">● Simulation · Sample flight data</span>
+      <div class="row" id="language-control">
+        <label for="language" style="margin:0">Passenger language</label>
+        <select id="language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option></select>
+      </div>
+    </div>
+    <section id="passenger" class="view" hidden>
+      <div class="grid">
+        <article class="card">
+          <div class="row"><span class="eyebrow">Flight overview</span><span id="status" class="status"></span></div>
+          <label for="status-flight" style="margin-top:12px">Select flight</label>
+          <select id="status-flight"></select>
+          <h2 style="margin-top:12px" id="status-route">JZ 204 · Kolkata → Delhi</h2>
+          <p class="muted">Demo Air · 26 December 2026 · All times IST</p>
+          <div class="route">
+            <div class="airport"><strong id="route-from">CCU</strong><div class="muted" id="city-from">Kolkata</div></div>
+            <div class="track" aria-hidden="true">✈</div>
+            <div class="airport"><strong id="route-to">DEL</strong><div class="muted" id="city-to">New Delhi</div></div>
+          </div>
+          <div class="facts">
+            <div class="fact"><span id="departure-label">Departure</span><strong id="departure"></strong></div>
+            <div class="fact"><span id="gate-label">Gate</span><strong id="gate"></strong></div>
+            <div class="fact"><span>Terminal</span><strong id="terminal"></strong></div>
+            <div class="fact"><span id="version-label">Version</span><strong id="version"></strong></div>
+          </div>
+          <p class="stamp" id="stamp"></p>
+          <button class="primary no-print" id="status-book" style="margin-top:14px">Book this flight</button>
+        </article>
+        <article class="card">
+          <h2 id="action-title">What to do next</h2>
+          <div class="notice" aria-live="polite"><h3 id="action-heading"></h3><p id="action-text"></p></div>
+          <p class="muted" id="help-text"></p>
+          <button class="secondary no-print" id="print" style="margin-top:14px">Print guidance</button>
+        </article>
+      </div>
+      <article class="card">
+        <h3>Check the source</h3>
+        <p class="muted">The timestamp and version identify the latest confirmed update. Open the history to compare earlier messages.</p>
+        <button class="secondary no-print" data-go="updates" style="margin-top:10px">View update history →</button>
+      </article>
+      <article class="card">
+        <div class="row"><h2>Available flights</h2><span class="demo">Demo fares</span></div>
+        <p class="muted" id="related-route"></p>
+        <div id="related-flights"></div>
+        <button class="secondary no-print" data-go="book" style="margin-top:12px">Search other routes</button>
+      </article>
+    </section>
+    <section id="book" class="view" hidden>
+      <article class="search-card">
+        <div class="trip-pills"><span class="pill active">One way</span><span class="pill">Transparent fares</span><span class="pill">Demo schedules</span></div>
+        <div class="search-fields">
+          <div><label for="search-from">From</label><select id="search-from"><option value="CCU">Kolkata (CCU)</option><option value="DEL">Delhi (DEL)</option><option value="BOM">Mumbai (BOM)</option><option value="BLR">Bengaluru (BLR)</option></select></div>
+          <button class="swap" id="swap-route" type="button" aria-label="Swap cities">⇄</button>
+          <div><label for="search-to">To</label><select id="search-to"><option value="DEL">Delhi (DEL)</option><option value="CCU">Kolkata (CCU)</option><option value="BOM">Mumbai (BOM)</option><option value="BLR">Bengaluru (BLR)</option></select></div>
+          <div><label>Departure date</label><div class="date-value">26 Dec 2026</div></div>
+          <button class="primary orange-btn" id="search-flights">Search flights</button>
+        </div>
+      </article>
+      <div class="row"><h2>Available flights</h2><span class="demo" id="results-count">Demo fares</span></div>
+      <div id="flight-results"></div>
+      <article class="card" id="booking-panel" hidden>
+        <h2>Complete booking</h2>
+        <h3 id="booking-flight"></h3>
+        <p id="book-flight-info" class="muted"></p>
+        <form id="booking-form" class="login-form" style="max-width:480px;margin-top:18px">
+          <div><label for="booking-name">Passenger name</label><input id="booking-name" placeholder="Fictional name" required maxlength="60" style="width:100%"></div>
+          <div>
+            <h3>Choose your seat</h3>
+            <p class="muted">Select an available seat in the aircraft cabin.</p>
+            <div class="seat-legend" aria-label="Seat legend">
+              <span><i class="swatch"></i>Available</span>
+              <span><i class="swatch taken"></i>Occupied</span>
+              <span><i class="swatch chosen"></i>Selected</span>
+            </div>
+            <div class="cabin">
+              <div class="cabin-nose">✈ · Front of aircraft</div>
+              <div id="seat-map" aria-label="Aircraft seat map"></div>
+              <div class="cabin-nose">Rear of aircraft</div>
+            </div>
+            <input id="booking-seat" type="hidden">
+            <p id="seat-summary" class="seat-summary" role="status">No seat selected</p>
+          </div>
+          <p class="muted" id="booking-fare"></p>
+          <button class="primary" id="book-submit" type="submit">Confirm demo booking</button>
+          <p id="booking-feedback" class="muted" role="status"></p>
+        </form>
+      </article>
+    </section>
+    <section id="my-bookings" class="view" hidden>
+      <article class="card"><div class="row"><h2>My bookings</h2><button class="secondary" data-go="book">Book a flight</button></div>
+        <p class="muted">Your demo bookings and current boarding passes.</p><div id="passenger-bookings"></div>
+      </article>
+    </section>
+    <section id="updates" class="view" hidden>
+      <article class="card">
+        <div class="row"><h2>Update history</h2><span class="demo">Confirmed source</span></div>
+        <label for="history-flight">Flight</label><select id="history-flight"></select>
+        <p class="muted">Newer confirmed versions supersede older messages. Channel delivery may lag in this simulation.</p>
+        <div id="history"></div>
+      </article>
+      <article class="card">
+        <h3>Channel comparison</h3>
+        <p class="muted">Compare the simulated channel copies with the confirmed source.</p>
+        <div id="channels"></div>
+      </article>
+    </section>
+<section id="display" class="view" hidden>
+      <article class="board">
+        <div class="row"><h2>Departures</h2><span class="muted">Network · Demo board</span></div>
+        <div class="board-wrap">
+          <table><thead><tr><th>Flight</th><th>To</th><th>Time</th><th>Terminal</th><th>Gate</th><th>Status</th></tr></thead>
+          <tbody id="board-rows"></tbody>
+        </div>
+        <p class="muted" id="board-stamp" style="margin-top:14px"></p>
+      </article>
+      <article class="card"><h3>Display information</h3><p class="muted">This board reads the same confirmed record as the passenger view. Large text and a visible timestamp help travellers who are offline.</p><button class="secondary no-print" id="print-board" style="margin-top:12px">Print board</button></article>
+    </section>
+  </main>
+  <footer>Jettzi · Educational prototype · No real airline connection or operational decisions</footer>
+  <dialog id="pass-dialog" class="pass-dialog" aria-labelledby="pass-dialog-title">
+    <div class="row"><h2 id="pass-dialog-title">Boarding pass</h2><button class="secondary" id="close-pass" type="button">Close</button></div>
+    <iframe id="pass-preview" class="pass-preview" title="Boarding pass preview"></iframe>
+    <div class="row">
+      <button class="primary orange-btn" id="preview-download" type="button">Download pass</button>
+      <button class="secondary" id="preview-print" type="button">Print / Save PDF</button>
+    </div>
+  </dialog>
+  <script src="jettzi-data.js"></script>
+  <script src="jettzi-pass.js"></script>
+  <script src="jettzi.js"></script>
+</body>
+</html>

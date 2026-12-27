@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jettzi Operations | Staff console</title>
+  <style>
+    :root{--bg:#0b1120;--panel:#131e32;--line:#293950;--text:#e9f0fc;--muted:#a3b2ca;--accent:#62d5c6;--blue:#253b59}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,Segoe UI,sans-serif}
+    button,input,select{font:inherit}
+    button,a,select{cursor:pointer}
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+    .layout{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+    aside{background:#101a2b;border-right:1px solid var(--line);padding:24px 16px}
+    .brand{display:flex;align-items:center;gap:10px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+    .mark{background:linear-gradient(135deg,#168a82,#305caa);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:850}
+    .brand strong{font-size:22px;letter-spacing:-.8px}
+    small,.muted{color:var(--muted)}
+    .brand small{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+    .label{color:var(--muted);font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:750;margin:22px 0 9px}
+    nav{display:grid;gap:6px}
+    nav button,a,.action{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:9px;padding:10px 12px;text-decoration:none;font-weight:650;text-align:left}
+    nav button[aria-current="page"]{background:var(--blue);border-color:#42718b;color:var(--accent)}
+    .portal{display:block;margin-top:20px}
+    main{padding:24px clamp(16px,3vw,40px);min-width:0}
+    .top,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .top{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:22px}
+    .tag{color:var(--accent);background:#153936;border:1px solid #23564f;border-radius:20px;font-size:12px;padding:5px 11px;font-weight:700}
+    h1,h2,h3,p{margin:0}
+    h1{font-size:clamp(26px,3.5vw,38px);letter-spacing:-1.3px}
+    h2{font-size:22px;letter-spacing:-.5px}
+    .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+    .panel,.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+    .kpi{margin:0}.kpi strong{display:block;font-size:30px;color:var(--accent)}
+    .table-wrap{overflow-x:auto;margin-top:12px}
+    table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
+    th,td{padding:11px 9px;border-bottom:1px solid var(--line)}
+    th{color:var(--muted);font-size:11px;letter-spacing:.8px;text-transform:uppercase}
+    td{font-size:14px}
+    .action{background:var(--blue);text-align:center}
+    .primary{background:var(--accent);color:#092c2a;border-color:transparent}
+    input,select{background:#0e1728;color:var(--text);border:1px solid #42536e;border-radius:8px;padding:9px;max-width:100%}
+    label{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:5px}
+    .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+    .fields select,.fields input{width:100%}
+    .notice{background:#1b3044;border-left:3px solid var(--accent);border-radius:8px;padding:13px;margin:12px 0}
+    dialog{width:min(880px,94vw);max-height:92vh;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:15px;padding:16px}
+    dialog::backdrop{background:#0009}
+    .staff-login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at top,#203d57,var(--bg) 65%)}
+    .login-card{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 16px 50px #0004}
+    .login-card form{display:grid;gap:14px;margin:20px 0}
+    .login-card input{width:100%}
+    .pass-preview{width:100%;height:min(560px,62vh);border:0;border-radius:10px;margin:12px 0}
+    [hidden]{display:none!important}
+    @media(max-width:850px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}nav{display:flex;flex-wrap:wrap}.portal{display:inline-block;margin-top:10px}}
+    @media(max-width:550px){.kpis,.fields{grid-template-columns:1fr}.panel{padding:13px}}
+  </style>
+</head>
+<body>
+  <section class="staff-login" id="staff-login">
+    <div class="login-card">
+      <div class="brand"><div class="mark">JZ</div><div><strong>Jettzi Ops</strong><small>Staff console</small></div></div>
+      <h1 style="margin-top:20px">Staff login</h1>
+      <p class="muted">Enter the staff demo workspace to review bookings and flight updates.</p>
+      <form id="staff-login-form">
+        <div><label for="staff-user">Demo User ID</label><input id="staff-user" required placeholder="e.g. staff01" autocomplete="off"></div>
+        <div><label for="staff-password">Fictional password</label><input id="staff-password" type="password" required placeholder="Use a sample password" autocomplete="off"></div>
+        <button class="action primary" type="submit">Enter staff console</button>
+      </form>
+      <p class="muted" style="font-size:12px">Prototype only. Use fictional details. Any non-empty demo values open the console. Passwords are not stored or verified.</p>
+    </div>
+  </section>
+  <div class="layout" id="staff-workspace" hidden>
+    <aside>
+      <div class="brand"><div class="mark">JZ</div><div><strong>Jettzi Ops</strong><small>Staff console</small></div></div>
+      <div class="label">Operations</div>
+      <nav aria-label="Staff navigation">
+        <button data-tab="manifest" aria-current="page">Booking manifest</button>
+        <button data-tab="control">Flight control</button>
+        <button data-tab="history">Update history</button>
+      </nav>
+      <p class="muted" style="font-size:12px;margin-top:18px">Educational staff workspace · Demo data</p>
+    </aside>
+    <main>
+      <div class="top"><span class="tag">● Staff workspace</span><div class="row"><span class="muted" id="staff-label"></span><button class="action" id="refresh">Refresh data</button><button class="action" id="staff-signout">Sign out</button></div></div>
+      <h1>Flight operations</h1>
+      <p class="muted">Review passenger bookings and publish confirmed flight changes.</p>
+      <div class="kpis">
+        <div class="kpi"><small>Sample flights</small><strong id="kpi-flights">0</strong></div>
+        <div class="kpi"><small>Passenger bookings</small><strong id="kpi-bookings">0</strong></div>
+        <div class="kpi"><small>Disrupted flights</small><strong id="kpi-disrupted">0</strong></div>
+      </div>
+      <section id="manifest" class="tab panel" style="margin-top:18px">
+        <div class="row"><h2>Booking manifest</h2><input id="filter" placeholder="Filter by flight, name or reference" aria-label="Filter bookings"></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Reference</th><th>Passenger</th><th>Flight</th><th>Route</th><th>Seat</th><th>Terminal / gate</th><th>Status</th><th>Pass</th></tr></thead>
+          <tbody id="manifest-rows"></tbody>
+        </table></div>
+      </section>
+      <section id="control" class="tab" hidden style="margin-top:18px">
+        <div class="panel">
+          <h2>Flight control</h2>
+          <p class="muted">Select a flight, review its new details and publish the confirmed change.</p>
+          <div style="margin-top:14px"><label for="flight-select">Flight</label><select id="flight-select"></select></div>
+          <div class="fields">
+            <div><label for="terminal-select">Terminal</label><select id="terminal-select"><option>T1</option><option>T2</option><option>T3</option></select></div>
+            <div><label for="gate-select">Gate</label><select id="gate-select"><option>G4</option><option>G7</option><option>G9</option><option>G12</option></select></div>
+            <div><label for="status-select">Status</label><select id="status-select"><option value="scheduled">Scheduled</option><option value="delayed">Delayed</option><option value="cancelled">Cancelled</option></select></div>
+            <div><label for="time-input">Departure (IST)</label><input type="time" id="time-input"></div>
+          </div>
+          <button class="action primary" id="review">Review change</button>
+          <div id="review-panel" class="notice" hidden>
+            <p id="review-text"></p>
+            <div class="row" style="margin-top:10px"><button class="action primary" id="publish">Publish confirmed update</button><button class="action" id="discard">Discard</button></div>
+          </div>
+          <p id="feedback" class="muted" role="status" style="margin-top:10px"></p>
+        </div>
+        <div class="panel"><h2>Flight overview</h2><div class="table-wrap"><table>
+          <thead><tr><th>Flight</th><th>Route</th><th>Departure</th><th>Terminal</th><th>Gate</th><th>Status</th><th>Bookings</th></tr></thead>
+          <tbody id="flight-rows"></tbody>
+        </table></div></div>
+      </section>
+      <section id="history" class="tab panel" hidden style="margin-top:18px">
+        <h2>Confirmed update history</h2>
+        <div class="table-wrap"><table><thead><tr><th>Flight</th><th>Version</th><th>Update</th><th>Confirmed at</th></tr></thead><tbody id="history-rows"></tbody></table></div>
+      </section>
+      <p class="muted" style="font-size:12px">Local simulation · Changes appear on the passenger site when both pages share the same browser origin.</p>
+    </main>
+  </div>
+  <dialog id="staff-pass-dialog" aria-labelledby="staff-pass-title">
+    <div class="row"><h2 id="staff-pass-title">Boarding pass preview</h2><button class="action" id="staff-pass-close">Close</button></div>
+    <iframe id="staff-pass-preview" class="pass-preview" title="Boarding pass preview"></iframe>
+    <div class="row"><button class="action primary" id="staff-pass-download">Download pass</button><button class="action" id="staff-pass-print">Print / Save PDF</button></div>
+  </dialog>
+  <script src="jettzi-data.js"></script>
+  <script src="jettzi-pass.js"></script>
+  <script src="jettzz.js"></script>
+</body>
+</html>
